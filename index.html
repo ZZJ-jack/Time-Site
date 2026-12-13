@@ -3,14 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Time — 把时间，留在屏幕上</title>
+<title>Time — Windows 原生全屏时钟 · 把时间留在屏幕上</title>
 <meta name="description" content="Time 是一个常驻 Windows 托盘的原生全屏时钟。三块方形数字，轻盈、安静、只在需要时出现。">
 <meta name="theme-color" content="#0b0c0e">
-<meta property="og:title" content="Time — 把时间，留在屏幕上">
-<meta property="og:description" content="三块方形数字，一个安静的全屏时钟。原生、轻量、只在需要时出现。">
+<meta name="author" content="ZZJ-JACK">
+<meta name="application-name" content="Time">
+<meta name="keywords" content="Time, Windows 时钟, 全屏时钟, 桌面时钟, 托盘时钟, 极简时钟, 开源时钟, Rust, Direct2D">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://time.zzjjack.us.kg/">
+<link rel="sitemap" type="application/xml" href="https://time.zzjjack.us.kg/sitemap.xml">
+<link rel="alternate" hreflang="zh-CN" href="https://time.zzjjack.us.kg/">
+<link rel="preconnect" href="https://api.github.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<meta property="og:locale" content="zh_CN">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://raw.githubusercontent.com/ZZJ-jack/Time/main/docs/brand/time-brand.png">
+<meta property="og:site_name" content="Time">
+<meta property="og:url" content="https://time.zzjjack.us.kg/">
+<meta property="og:title" content="Time — Windows 原生全屏时钟">
+<meta property="og:description" content="三块方形数字，一个安静的全屏时钟。原生、轻量、只在需要时出现。Windows 10 / 11 原生全屏时钟，常驻托盘，一键更新。">
+<meta property="og:image" content="https://time.zzjjack.us.kg/time-brand.png">
+<meta property="og:image:secure_url" content="https://time.zzjjack.us.kg/time-brand.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Time — 把时间，留在屏幕上的中文宣传图">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Time — Windows 原生全屏时钟">
+<meta name="twitter:description" content="Windows 原生全屏时钟。三块方形数字，常驻托盘，原生轻量，支持深浅色与一键更新。">
+<meta name="twitter:image" content="https://time.zzjjack.us.kg/time-brand.png">
+<meta name="twitter:image:alt" content="Time — 把时间，留在屏幕上的中文宣传图">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='58' fill='%2318191B'/%3E%3Crect x='52' y='53' width='40' height='150' rx='13' fill='%23F2F3F5'/%3E%3Crect x='108' y='53' width='40' height='150' rx='13' fill='%23F2F3F5'/%3E%3Crect x='164' y='53' width='40' height='150' rx='13' fill='%23FF5A36'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://time.zzjjack.us.kg/#website",
+      "url": "https://time.zzjjack.us.kg/",
+      "name": "Time",
+      "alternateName": ["Time 全屏时钟", "Time Windows 时钟"],
+      "description": "Time 是一个常驻 Windows 托盘的原生全屏时钟。三块方形数字，轻盈、安静、只在需要时出现。",
+      "inLanguage": "zh-CN",
+      "publisher": {
+        "@type": "Person",
+        "name": "ZZJ-JACK",
+        "url": "https://github.com/ZZJ-jack"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://time.zzjjack.us.kg/#webpage",
+      "url": "https://time.zzjjack.us.kg/",
+      "name": "Time — Windows 原生全屏时钟",
+      "description": "Time 是一个常驻 Windows 托盘的原生全屏时钟。三块方形数字，轻盈、安静、只在需要时出现。",
+      "isPartOf": { "@id": "https://time.zzjjack.us.kg/#website" },
+      "about": { "@id": "https://time.zzjjack.us.kg/#app" },
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://time.zzjjack.us.kg/#app",
+      "mainEntityOfPage": { "@id": "https://time.zzjjack.us.kg/#webpage" },
+      "name": "Time",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "Clock",
+      "operatingSystem": "Windows 10, Windows 11",
+      "softwareVersion": "1.0.0",
+      "description": "原生全屏时钟。三块方形数字，常驻系统托盘，支持浅色、深色与跟随系统主题，一键更新。",
+      "url": "https://time.zzjjack.us.kg/",
+      "downloadUrl": "https://github.com/ZZJ-jack/Time/releases/download/v1.0.0/Time.exe",
+      "installUrl": "https://github.com/ZZJ-jack/Time/releases/latest",
+      "image": "https://time.zzjjack.us.kg/time-brand.png",
+      "screenshot": "https://time.zzjjack.us.kg/time-brand.png",
+      "license": "https://github.com/ZZJ-jack/Time/blob/main/LICENSE",
+      "author": {
+        "@type": "Person",
+        "name": "ZZJ-JACK",
+        "url": "https://github.com/ZZJ-jack"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      },
+      "sameAs": [
+        "https://github.com/ZZJ-jack/Time",
+        "https://github.com/ZZJ-jack/Time/releases/latest"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://time.zzjjack.us.kg/#faq",
+      "isPartOf": { "@id": "https://time.zzjjack.us.kg/#webpage" },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Time 是免费的吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "是。Time 使用 MIT 许可证开源，免费下载和使用。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "支持哪些 Windows 版本？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "支持 Windows 10 与 Windows 11 的 x64 版本，单文件、免安装。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Time 会常驻后台或联网吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Time 常驻系统托盘，但没有浏览器内核或后台服务；除手动检查更新外，不发起网络请求，也不会上传数据。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何退出全屏时钟？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "按下 Esc 即可回到托盘。也可以右键托盘图标，在菜单中选择退出 Time。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何更新 Time？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在设置中点击检查更新；发现新版本后可一键更新。下载会优先走 GitHub Release，并自动使用 gh-proxy.org 加速。"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js" defer></script>
 <style>
   :root {
@@ -148,7 +282,7 @@
     gap: 26px;
     margin-left: 16px;
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 13px;
     letter-spacing: .03em;
   }
   .nav-links a { transition: color .18s ease; }
@@ -162,7 +296,7 @@
     border: 1px solid var(--line);
     border-radius: 10px;
     color: var(--muted);
-    font-size: 11.5px;
+    font-size: 12.5px;
     transition: border-color .18s ease, color .18s ease, background .18s ease;
   }
   .github-link:hover { color: var(--text); border-color: var(--line-strong); background: rgba(244,245,247,.04); }
@@ -173,7 +307,7 @@
     border-radius: 10px;
     background: var(--paper);
     color: var(--ink);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     transition: transform .18s ease, background .18s ease;
   }
@@ -191,7 +325,7 @@
     align-items: center;
     gap: 12px;
     color: var(--signal);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: .18em;
     text-transform: uppercase;
@@ -204,7 +338,7 @@
   }
   h1 {
     margin: 24px 0 22px;
-    font-size: clamp(48px, 6.6vw, 82px);
+    font-size: clamp(46px, 6vw, 78px);
     line-height: 1.06;
     letter-spacing: -.055em;
     font-weight: 700;
@@ -214,7 +348,7 @@
     max-width: 540px;
     margin: 0;
     color: var(--muted);
-    font-size: 16px;
+    font-size: 17px;
     line-height: 1.9;
   }
   .hero-lead strong { color: var(--text); font-weight: 500; }
@@ -227,7 +361,7 @@
   }
   .hero-version {
     color: var(--faint);
-    font-size: 11.5px;
+    font-size: 12.5px;
     letter-spacing: .04em;
   }
   .hero-version b { color: var(--muted); font-weight: 500; }
@@ -236,7 +370,7 @@
     align-items: center;
     gap: 9px;
     color: var(--text);
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     padding: 10px 0;
     border-bottom: 1px solid var(--line-strong);
@@ -265,7 +399,7 @@
   .stat-value {
     font-family: "Segoe UI", var(--font);
     color: var(--text);
-    font-size: clamp(20px, 2vw, 26px);
+    font-size: clamp(22px, 2.2vw, 27px);
     line-height: 1.2;
     letter-spacing: -.03em;
     font-variant-numeric: tabular-nums;
@@ -273,12 +407,20 @@
   .stat-label {
     margin-top: 7px;
     color: var(--faint);
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: .1em;
     text-transform: uppercase;
   }
 
-  .visual { position: relative; }
+  .visual {
+    position: relative;
+    animation: visual-float 8s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes visual-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+  }
   .visual::before {
     content: "";
     position: absolute;
@@ -300,6 +442,15 @@
       0 0 0 1px rgba(255, 255, 255, .035),
       0 0 90px rgba(255, 90, 54, .055);
     overflow: hidden;
+    transition: transform .35s ease, box-shadow .35s ease;
+  }
+  .screen:hover {
+    transform: translateY(-6px) scale(1.006);
+    box-shadow:
+      0 64px 120px rgba(0, 0, 0, .58),
+      0 18px 38px rgba(0, 0, 0, .4),
+      0 0 0 1px rgba(255, 255, 255, .045),
+      0 0 110px rgba(255, 90, 54, .08);
   }
   .screen::before {
     content: "";
@@ -315,7 +466,7 @@
     align-items: center;
     justify-content: space-between;
     color: var(--faint);
-    font-size: 9px;
+    font-size: 10px;
     letter-spacing: .14em;
     text-transform: uppercase;
   }
@@ -379,16 +530,16 @@
   }
   .section-head h2 {
     margin: 12px 0 0;
-    font-size: clamp(28px, 3.3vw, 43px);
+    font-size: clamp(28px, 3.1vw, 40px);
     line-height: 1.15;
     letter-spacing: -.045em;
     font-weight: 700;
   }
   .section-head p {
-    max-width: 420px;
+    max-width: 440px;
     margin: 0;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.8;
   }
 
@@ -399,8 +550,8 @@
   }
   .feature {
     position: relative;
-    min-height: 164px;
-    padding: 23px;
+    min-height: 176px;
+    padding: 24px;
     border: 1px solid var(--line);
     border-radius: 18px;
     background: linear-gradient(145deg, rgba(24, 26, 32, .7), rgba(16, 17, 22, .58));
@@ -433,8 +584,8 @@
     background: rgba(255, 90, 54, .055);
   }
   .feature-icon svg { width: 17px; height: 17px; }
-  .feature h3 { margin: 18px 0 7px; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
-  .feature p { margin: 0; color: var(--faint); font-size: 12px; line-height: 1.75; }
+  .feature h3 { margin: 18px 0 7px; font-size: 16px; font-weight: 600; letter-spacing: .01em; }
+  .feature p { margin: 0; color: var(--faint); font-size: 13px; line-height: 1.75; }
 
   .download-card {
     position: relative;
@@ -464,7 +615,7 @@
   }
   .download-copy { position: relative; z-index: 1; }
   .download-copy h2 { margin: 13px 0 12px; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.15; letter-spacing: -.045em; }
-  .download-copy > p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.85; max-width: 480px; }
+  .download-copy > p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.85; max-width: 480px; }
   .meta {
     display: grid;
     grid-template-columns: repeat(4, minmax(80px, 1fr));
@@ -476,8 +627,8 @@
   }
   .meta-item { padding-right: 15px; margin-right: 15px; border-right: 1px solid var(--line); }
   .meta-item:last-child { border-right: 0; margin-right: 0; }
-  .meta-label { color: var(--faint); font-size: 9px; letter-spacing: .11em; text-transform: uppercase; }
-  .meta-value { margin-top: 6px; color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .meta-label { color: var(--faint); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; }
+  .meta-value { margin-top: 6px; color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .download-action {
     position: relative;
     z-index: 1;
@@ -498,7 +649,7 @@
     border-radius: 13px;
     background: var(--signal);
     color: #fff;
-    font-size: 15px;
+    font-size: 15.5px;
     font-weight: 600;
     letter-spacing: .02em;
     box-shadow: 0 14px 30px rgba(255, 90, 54, .2);
@@ -507,7 +658,7 @@
   .download-btn:hover { transform: translateY(-2px); background: #ff6a48; box-shadow: 0 20px 38px rgba(255, 90, 54, .25); }
   .download-btn:active { transform: translateY(0); }
   .download-btn svg { width: 18px; height: 18px; }
-  .download-note { margin: 12px 0 0; color: var(--faint); font-size: 10px; line-height: 1.6; text-align: center; }
+  .download-note { margin: 12px 0 0; color: var(--faint); font-size: 11px; line-height: 1.6; text-align: center; }
   .download-note a { color: var(--muted); border-bottom: 1px solid var(--line-strong); }
   .download-note a:hover { color: var(--text); }
 
@@ -525,14 +676,14 @@
     padding: 16px 24px;
     border-bottom: 1px solid var(--line);
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12.5px;
   }
   .release-tag {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     color: var(--text);
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 600;
   }
   .release-tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--signal); }
@@ -540,26 +691,28 @@
   .release-source a { border-bottom: 1px solid var(--line-strong); }
   .release-source a:hover { color: var(--text); }
   .notes {
-    max-height: 390px;
+    max-height: 640px;
     overflow-y: auto;
-    padding: 24px;
-    color: var(--muted);
-    font-size: 12.5px;
-    line-height: 1.85;
+    padding: 30px 32px;
+    color: #b3b7bf;
+    font-size: 14px;
+    line-height: 1.92;
     scrollbar-width: thin;
-    scrollbar-color: #30333b transparent;
+    scrollbar-color: #3a3d45 transparent;
+    scroll-behavior: smooth;
   }
   .notes::-webkit-scrollbar { width: 6px; }
   .notes::-webkit-scrollbar-thumb { background: #30333b; border-radius: 10px; }
   .notes > :first-child { margin-top: 0; }
   .notes h1, .notes h2, .notes h3 { color: var(--text); line-height: 1.4; letter-spacing: -.02em; }
-  .notes h2 { font-size: 18px; margin: 26px 0 10px; }
-  .notes h3 { font-size: 14px; margin: 20px 0 8px; }
-  .notes p { margin: 8px 0; }
-  .notes ul, .notes ol { padding-left: 20px; margin: 8px 0; }
-  .notes li { margin: 4px 0; }
+  .notes h2 { font-size: 22px; margin: 30px 0 12px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
+  .notes h3 { font-size: 16.5px; margin: 24px 0 9px; }
+  .notes p { margin: 10px 0; }
+  .notes ul, .notes ol { padding-left: 22px; margin: 10px 0; }
+  .notes li { margin: 6px 0; padding-left: 2px; }
+  .notes li::marker { color: rgba(255, 90, 54, .85); }
   .notes strong { color: #d6d8dc; font-weight: 500; }
-  .notes hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+  .notes hr { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
   .notes blockquote {
     margin: 12px 0;
     padding: 9px 13px;
@@ -568,21 +721,119 @@
     background: rgba(255, 90, 54, .035);
   }
   .notes a { color: var(--text); border-bottom: 1px solid var(--line-strong); }
+  .notes code {
+    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-size: .92em;
+    color: #e1e3e7;
+    padding: 2px 5px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .035);
+  }
+  .notes pre {
+    overflow-x: auto;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, .2);
+  }
+  .notes pre code { padding: 0; border: 0; background: transparent; }
+  .notes table {
+    width: 100%;
+    margin: 18px 0;
+    border: 1px solid var(--line);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 11px;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .notes thead th {
+    padding: 11px 14px;
+    color: var(--text);
+    text-align: left;
+    font-weight: 600;
+    background: rgba(255, 255, 255, .045);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .notes tbody td {
+    padding: 11px 14px;
+    color: var(--muted);
+    vertical-align: top;
+    border-bottom: 1px solid rgba(244, 245, 247, .055);
+  }
+  .notes tbody tr:last-child td { border-bottom: 0; }
+  .notes tbody tr:hover td { background: rgba(255, 255, 255, .018); }
   .notes a:hover { color: var(--signal); }
   .notes img { display: none; }
   .notes .fallback { color: var(--faint); }
   .notes .fallback a { color: var(--muted); }
+
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .faq {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(24, 26, 32, .7), rgba(16, 17, 22, .58));
+    padding: 0 22px;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .faq:hover { border-color: var(--line-strong); background: linear-gradient(145deg, #1a1c22, #121318); }
+  .faq summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 19px 0;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: "+";
+    flex: 0 0 auto;
+    color: var(--signal);
+    font-family: "Segoe UI", sans-serif;
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 1;
+    transition: transform .2s ease;
+  }
+  .faq[open] summary::after { transform: rotate(45deg); }
+  .faq p {
+    margin: 0;
+    padding: 0 0 20px;
+    color: var(--faint);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .faq kbd {
+    font-family: "Segoe UI", var(--font);
+    font-size: 11px;
+    color: var(--text);
+    padding: 2px 5px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+  }
 
   .footer {
     padding: 38px 0 40px;
     border-top: 1px solid var(--line);
   }
   .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
-  .footer-brand { display: flex; align-items: center; gap: 11px; color: var(--muted); font-size: 11px; }
+  .footer-brand { display: flex; align-items: center; gap: 11px; color: var(--muted); font-size: 12px; }
   .footer-brand .brand-mark { width: 24px; height: 24px; border-radius: 6px; }
-  .footer-links { display: flex; flex-wrap: wrap; gap: 20px; color: var(--faint); font-size: 11px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 20px; color: var(--faint); font-size: 12px; }
   .footer-links a:hover { color: var(--text); }
-  .footer-note { color: var(--faint); font-size: 10px; }
+  .footer-note { color: var(--faint); font-size: 11px; }
 
   [data-reveal] {
     opacity: 0;
@@ -617,23 +868,26 @@
     .stat-label { font-size: 8.5px; letter-spacing: .06em; }
     .clock { min-height: 190px; padding-inline: 0; gap: 10px; }
     .clock-digit { font-size: clamp(30px, 9vw, 48px); }
+    h1 { font-size: clamp(42px, 12vw, 58px); }
     .clock-card { border-radius: 18px; }
     .screen { padding: 12px; border-radius: 23px; }
     .screen-foot { font-size: 8px; }
     .section { padding: 56px 0; }
     .feature-grid { grid-template-columns: 1fr; }
+    .faq-grid { grid-template-columns: 1fr; }
     .feature { min-height: 0; }
     .meta { grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
     .meta-item:nth-child(2) { border-right: 0; margin-right: 0; }
     .release-top { gap: 8px 16px; padding: 14px 16px; }
     .release-source { width: 100%; margin-left: 0; }
-    .notes { padding: 18px; max-height: 430px; }
+    .notes { padding: 20px 18px; max-height: 520px; }
     .footer-inner { flex-direction: column; align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     [data-reveal] { opacity: 1; transform: none; }
+    .visual { animation: none; }
   }
   :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 </style>
@@ -659,6 +913,7 @@
       <a href="#features">功能</a>
       <a href="#changelog">更新日志</a>
       <a href="#download">下载</a>
+      <a href="#faq">常见问题</a>
     </nav>
     <div class="nav-tail">
       <a class="github-link" href="https://github.com/ZZJ-jack/Time" target="_blank" rel="noopener" aria-label="GitHub 仓库">
@@ -766,6 +1021,26 @@
     </div>
   </section>
 
+  <section class="section wrap" id="changelog">
+    <div class="section-head" data-reveal>
+      <div>
+        <div class="eyebrow">Changelog</div>
+        <h2>更新日志</h2>
+      </div>
+      <p>每次改变都保持克制。以下内容来自 GitHub Release，加载后自动同步。</p>
+    </div>
+    <div class="release-card" data-reveal>
+      <div class="release-top">
+        <span class="release-tag">最新版本 <span data-version>1.0.0</span></span>
+        <span>发布于 <span data-release-date>—</span></span>
+        <span class="release-source"><a href="https://github.com/ZZJ-jack/Time/releases/latest" target="_blank" rel="noopener">GitHub Release ↗</a></span>
+      </div>
+      <div class="notes" id="release-notes">
+        <p class="fallback">Time v1.0.0：原生全屏时钟，支持常驻托盘、深浅色主题、开机自启与一键更新。正在加载完整更新日志；也可以前往 <a href="https://github.com/ZZJ-jack/Time/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 查看。</p>
+      </div>
+    </div>
+  </section>
+
   <section class="section wrap" id="download">
     <div class="download-card" data-reveal>
       <div class="download-copy">
@@ -788,26 +1063,38 @@
       </div>
     </div>
   </section>
-
-  <section class="section wrap" id="changelog">
+  <section class="section wrap" id="faq">
     <div class="section-head" data-reveal>
       <div>
-        <div class="eyebrow">Changelog</div>
-        <h2>更新日志</h2>
+        <div class="eyebrow">FAQ</div>
+        <h2>常见问题</h2>
       </div>
-      <p>每次改变都保持克制。以下内容来自 GitHub Release，加载后自动同步。</p>
+      <p>关于下载、运行和隐私，一些最常被问到的事。</p>
     </div>
-    <div class="release-card" data-reveal>
-      <div class="release-top">
-        <span class="release-tag">最新版本 <span data-version>1.0.0</span></span>
-        <span>发布于 <span data-release-date>—</span></span>
-        <span class="release-source"><a href="https://github.com/ZZJ-jack/Time/releases/latest" target="_blank" rel="noopener">GitHub Release ↗</a></span>
-      </div>
-      <div class="notes" id="release-notes">
-        <p class="fallback">正在读取更新日志…</p>
-      </div>
+    <div class="faq-grid" data-reveal>
+      <details class="faq">
+        <summary>Time 是免费的吗？</summary>
+        <p>是。Time 使用 MIT 许可证开源，免费下载和使用。</p>
+      </details>
+      <details class="faq">
+        <summary>支持哪些 Windows 版本？</summary>
+        <p>支持 Windows 10 与 Windows 11 的 x64 版本，单文件、免安装。</p>
+      </details>
+      <details class="faq">
+        <summary>会常驻后台或联网吗？</summary>
+        <p>Time 常驻系统托盘，但没有浏览器内核或后台服务；除手动检查更新外，不发起网络请求，也不会上传数据。</p>
+      </details>
+      <details class="faq">
+        <summary>如何退出全屏时钟？</summary>
+        <p>按下 <kbd>Esc</kbd> 即可回到托盘。也可以右键托盘图标，在菜单中选择退出 Time。</p>
+      </details>
+      <details class="faq">
+        <summary>如何更新 Time？</summary>
+        <p>在设置中点击检查更新；发现新版本后可一键更新。下载会优先走 GitHub Release，并自动使用 gh-proxy.org 加速。</p>
+      </details>
     </div>
   </section>
+
 </main>
 
 <footer class="footer">
