@@ -1,1 +1,985 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time — 把时间，留在屏幕上</title>
+<meta name="description" content="Time 是一个常驻 Windows 托盘的原生全屏时钟。三块方形数字，轻盈、安静、只在需要时出现。">
+<meta name="theme-color" content="#0b0c0e">
+<meta property="og:title" content="Time — 把时间，留在屏幕上">
+<meta property="og:description" content="三块方形数字，一个安静的全屏时钟。原生、轻量、只在需要时出现。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/ZZJ-jack/Time/main/docs/brand/time-brand.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='58' fill='%2318191B'/%3E%3Crect x='52' y='53' width='40' height='150' rx='13' fill='%23F2F3F5'/%3E%3Crect x='108' y='53' width='40' height='150' rx='13' fill='%23F2F3F5'/%3E%3Crect x='164' y='53' width='40' height='150' rx='13' fill='%23FF5A36'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js" defer></script>
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --bg-soft: #101116;
+    --surface: #13151a;
+    --surface-2: #181a20;
+    --surface-3: #1d2027;
+    --text: #f4f5f7;
+    --muted: #a0a4ac;
+    --faint: #737780;
+    --line: rgba(244, 245, 247, .09);
+    --line-strong: rgba(244, 245, 247, .15);
+    --signal: #ff5a36;
+    --signal-soft: rgba(255, 90, 54, .12);
+    --paper: #f2f3f5;
+    --ink: #17181b;
+    --radius: 28px;
+    --font: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+    --display: "Arial Black", "Segoe UI Black", "Arial Bold", sans-serif;
+  }
 
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    background: var(--bg);
+    font-family: var(--font);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: rgba(255, 90, 54, .3); color: #fff; }
+  a { color: inherit; text-decoration: none; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  img { max-width: 100%; display: block; }
+
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 65% 55% at 78% -10%, rgba(255, 90, 54, .12), transparent 62%),
+      radial-gradient(ellipse 55% 55% at 4% 84%, rgba(102, 127, 164, .09), transparent 64%),
+      linear-gradient(150deg, #0b0c0e 0%, #0e0f13 48%, #0b0c0f 100%);
+  }
+  .ambient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(244, 245, 247, .18) .7px, transparent .7px);
+    background-size: 25px 25px;
+    opacity: .12;
+    mask-image: radial-gradient(ellipse 85% 72% at 55% 38%, black 0%, transparent 82%);
+  }
+  .ambient::after {
+    content: "";
+    position: absolute;
+    width: 1080px;
+    height: 1080px;
+    top: 80px;
+    right: -430px;
+    border-radius: 50%;
+    border: 1px solid rgba(244, 245, 247, .045);
+    box-shadow: 0 0 0 180px rgba(244, 245, 247, .012), 0 0 0 360px rgba(244, 245, 247, .009);
+  }
+
+  .wrap { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+  .skip {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 13px;
+    transform: translateY(-160%);
+    transition: transform .2s ease;
+  }
+  .skip:focus { transform: translateY(0); }
+
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid transparent;
+    background: rgba(11, 12, 14, .72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .nav-inner {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    box-shadow: 0 0 0 1px var(--line-strong), 0 8px 20px rgba(0, 0, 0, .28);
+    overflow: hidden;
+  }
+  .brand-mark svg { width: 100%; height: 100%; display: block; }
+  .wordmark {
+    display: flex;
+    align-items: baseline;
+    font-family: var(--display);
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: -.07em;
+  }
+  .wordmark .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--signal);
+    margin-left: 4px;
+    transform: translateY(-1px);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    margin-left: 16px;
+    color: var(--muted);
+    font-size: 12.5px;
+    letter-spacing: .03em;
+  }
+  .nav-links a { transition: color .18s ease; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-tail { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .github-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 11.5px;
+    transition: border-color .18s ease, color .18s ease, background .18s ease;
+  }
+  .github-link:hover { color: var(--text); border-color: var(--line-strong); background: rgba(244,245,247,.04); }
+  .github-link svg { width: 15px; height: 15px; }
+  .github-stars { color: var(--text); }
+  .nav-download {
+    padding: 9px 15px;
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    transition: transform .18s ease, background .18s ease;
+  }
+  .nav-download:hover { transform: translateY(-1px); background: #fff; }
+
+  .hero { padding: 84px 0 84px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(400px, .98fr);
+    align-items: center;
+    gap: clamp(38px, 6vw, 86px);
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--signal);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: var(--signal);
+  }
+  h1 {
+    margin: 24px 0 22px;
+    font-size: clamp(48px, 6.6vw, 82px);
+    line-height: 1.06;
+    letter-spacing: -.055em;
+    font-weight: 700;
+  }
+  h1 em { color: var(--signal); font-style: normal; }
+  .hero-lead {
+    max-width: 540px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.9;
+  }
+  .hero-lead strong { color: var(--text); font-weight: 500; }
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .hero-version {
+    color: var(--faint);
+    font-size: 11.5px;
+    letter-spacing: .04em;
+  }
+  .hero-version b { color: var(--muted); font-weight: 500; }
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line-strong);
+    transition: border-color .18s ease, gap .18s ease;
+  }
+  .link-arrow:hover { border-color: var(--signal); gap: 13px; }
+  .link-arrow svg { width: 14px; height: 14px; color: var(--signal); }
+
+  .stats {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin-top: 45px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    max-width: 540px;
+  }
+  .stat {
+    flex: 1;
+    min-width: 0;
+    padding-right: 22px;
+    margin-right: 22px;
+    border-right: 1px solid var(--line);
+  }
+  .stat:last-child { border-right: 0; padding-right: 0; margin-right: 0; }
+  .stat-value {
+    font-family: "Segoe UI", var(--font);
+    color: var(--text);
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.2;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    margin-top: 7px;
+    color: var(--faint);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .visual { position: relative; }
+  .visual::before {
+    content: "";
+    position: absolute;
+    inset: 2% -4% -10% -2%;
+    background: radial-gradient(ellipse at 56% 48%, rgba(255, 90, 54, .11), transparent 66%);
+    filter: blur(26px);
+    z-index: -1;
+  }
+  .screen {
+    position: relative;
+    padding: 17px;
+    border-radius: 30px;
+    border: 1px solid var(--line-strong);
+    background:
+      radial-gradient(ellipse 70% 72% at 50% 45%, #17191e 0%, #0e0f13 72%, #0b0c0f 100%);
+    box-shadow:
+      0 54px 100px rgba(0, 0, 0, .52),
+      0 14px 32px rgba(0, 0, 0, .36),
+      0 0 0 1px rgba(255, 255, 255, .035),
+      0 0 90px rgba(255, 90, 54, .055);
+    overflow: hidden;
+  }
+  .screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(118deg, rgba(255,255,255,.04), transparent 28%, transparent 72%, rgba(255,90,54,.035));
+    pointer-events: none;
+  }
+  .screen-head, .screen-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--faint);
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .screen-head { padding: 3px 5px 14px; }
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #8f938f;
+  }
+  .live::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 10px rgba(255, 90, 54, .7);
+  }
+  .clock {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(10px, 1.8vw, 19px);
+    padding: 15px 4px;
+    min-height: 255px;
+    align-items: center;
+  }
+  .clock-card {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: clamp(16px, 2.1vw, 25px);
+    background: #1a1c21;
+    border: 1px solid rgba(244, 245, 247, .045);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .035),
+      0 18px 36px rgba(0, 0, 0, .19);
+    overflow: hidden;
+  }
+  .clock-digit {
+    font-family: var(--display);
+    font-size: clamp(42px, 6.2vw, 80px);
+    line-height: 1;
+    letter-spacing: -.09em;
+    color: var(--paper);
+    transform: scaleX(.84);
+    font-variant-numeric: tabular-nums;
+  }
+  .screen-foot { padding: 17px 5px 3px; border-top: 1px solid rgba(244, 245, 247, .07); font-size: 8.5px; }
+  .screen-foot span:last-child { color: #575b62; }
+
+  .section { padding: 76px 0; }
+  .section + .section { padding-top: 50px; }
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+  .section-head h2 {
+    margin: 12px 0 0;
+    font-size: clamp(28px, 3.3vw, 43px);
+    line-height: 1.15;
+    letter-spacing: -.045em;
+    font-weight: 700;
+  }
+  .section-head p {
+    max-width: 420px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .feature {
+    position: relative;
+    min-height: 164px;
+    padding: 23px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(24, 26, 32, .7), rgba(16, 17, 22, .58));
+    overflow: hidden;
+    transition: transform .25s ease, border-color .25s ease, background .25s ease;
+  }
+  .feature::after {
+    content: "";
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    right: -80px;
+    bottom: -90px;
+    border-radius: 50%;
+    background: var(--signal);
+    opacity: 0;
+    filter: blur(50px);
+    transition: opacity .3s ease;
+  }
+  .feature:hover { transform: translateY(-3px); border-color: var(--line-strong); background: linear-gradient(145deg, #1a1c22, #121318); }
+  .feature:hover::after { opacity: .09; }
+  .feature-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    color: var(--signal);
+    background: rgba(255, 90, 54, .055);
+  }
+  .feature-icon svg { width: 17px; height: 17px; }
+  .feature h3 { margin: 18px 0 7px; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+  .feature p { margin: 0; color: var(--faint); font-size: 12px; line-height: 1.75; }
+
+  .download-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 305px;
+    gap: 40px;
+    align-items: stretch;
+    padding: 42px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(ellipse 60% 120% at 100% 0%, rgba(255, 90, 54, .09), transparent 64%),
+      linear-gradient(135deg, #17191f, #101116);
+    overflow: hidden;
+  }
+  .download-card::before {
+    content: "";
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    right: 8%;
+    bottom: -260px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 90, 54, .12);
+    box-shadow: 0 0 0 70px rgba(255, 90, 54, .018);
+    pointer-events: none;
+  }
+  .download-copy { position: relative; z-index: 1; }
+  .download-copy h2 { margin: 13px 0 12px; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.15; letter-spacing: -.045em; }
+  .download-copy > p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.85; max-width: 480px; }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(80px, 1fr));
+    gap: 0;
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    max-width: 560px;
+  }
+  .meta-item { padding-right: 15px; margin-right: 15px; border-right: 1px solid var(--line); }
+  .meta-item:last-child { border-right: 0; margin-right: 0; }
+  .meta-label { color: var(--faint); font-size: 9px; letter-spacing: .11em; text-transform: uppercase; }
+  .meta-value { margin-top: 6px; color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .download-action {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    padding-left: 32px;
+    border-left: 1px solid var(--line);
+  }
+  .download-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 58px;
+    padding: 16px 22px;
+    border-radius: 13px;
+    background: var(--signal);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    box-shadow: 0 14px 30px rgba(255, 90, 54, .2);
+    transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+  }
+  .download-btn:hover { transform: translateY(-2px); background: #ff6a48; box-shadow: 0 20px 38px rgba(255, 90, 54, .25); }
+  .download-btn:active { transform: translateY(0); }
+  .download-btn svg { width: 18px; height: 18px; }
+  .download-note { margin: 12px 0 0; color: var(--faint); font-size: 10px; line-height: 1.6; text-align: center; }
+  .download-note a { color: var(--muted); border-bottom: 1px solid var(--line-strong); }
+  .download-note a:hover { color: var(--text); }
+
+  .release-card {
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(22, 24, 30, .74), rgba(13, 14, 18, .74));
+    overflow: hidden;
+  }
+  .release-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .release-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .release-tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--signal); }
+  .release-source { margin-left: auto; color: var(--faint); }
+  .release-source a { border-bottom: 1px solid var(--line-strong); }
+  .release-source a:hover { color: var(--text); }
+  .notes {
+    max-height: 390px;
+    overflow-y: auto;
+    padding: 24px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.85;
+    scrollbar-width: thin;
+    scrollbar-color: #30333b transparent;
+  }
+  .notes::-webkit-scrollbar { width: 6px; }
+  .notes::-webkit-scrollbar-thumb { background: #30333b; border-radius: 10px; }
+  .notes > :first-child { margin-top: 0; }
+  .notes h1, .notes h2, .notes h3 { color: var(--text); line-height: 1.4; letter-spacing: -.02em; }
+  .notes h2 { font-size: 18px; margin: 26px 0 10px; }
+  .notes h3 { font-size: 14px; margin: 20px 0 8px; }
+  .notes p { margin: 8px 0; }
+  .notes ul, .notes ol { padding-left: 20px; margin: 8px 0; }
+  .notes li { margin: 4px 0; }
+  .notes strong { color: #d6d8dc; font-weight: 500; }
+  .notes hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+  .notes blockquote {
+    margin: 12px 0;
+    padding: 9px 13px;
+    border-left: 2px solid rgba(255, 90, 54, .6);
+    color: var(--faint);
+    background: rgba(255, 90, 54, .035);
+  }
+  .notes a { color: var(--text); border-bottom: 1px solid var(--line-strong); }
+  .notes a:hover { color: var(--signal); }
+  .notes img { display: none; }
+  .notes .fallback { color: var(--faint); }
+  .notes .fallback a { color: var(--muted); }
+
+  .footer {
+    padding: 38px 0 40px;
+    border-top: 1px solid var(--line);
+  }
+  .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
+  .footer-brand { display: flex; align-items: center; gap: 11px; color: var(--muted); font-size: 11px; }
+  .footer-brand .brand-mark { width: 24px; height: 24px; border-radius: 6px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 20px; color: var(--faint); font-size: 11px; }
+  .footer-links a:hover { color: var(--text); }
+  .footer-note { color: var(--faint); font-size: 10px; }
+
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .65s ease, transform .65s ease;
+  }
+  [data-reveal].visible { opacity: 1; transform: none; }
+
+  @media (max-width: 980px) {
+    .hero { padding-top: 62px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+    .hero-lead { max-width: 620px; }
+    .visual { max-width: 610px; }
+    .nav-links { display: none; }
+    .section-head { align-items: flex-start; flex-direction: column; gap: 14px; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .download-card { grid-template-columns: 1fr; gap: 30px; padding: 32px; }
+    .download-action { padding-left: 0; padding-top: 24px; border-left: 0; border-top: 1px solid var(--line); }
+    .download-note { text-align: left; }
+  }
+  @media (max-width: 620px) {
+    .wrap { width: min(100% - 30px, 1180px); }
+    .nav-inner { height: 68px; }
+    .nav-tail .github-link { padding: 8px; }
+    .github-stars { display: none; }
+    .nav-download { padding: 8px 12px; }
+    .hero { padding: 52px 0 60px; }
+    .hero-actions { align-items: flex-start; flex-direction: column; gap: 11px; }
+    .stats { margin-top: 34px; }
+    .stat { padding-right: 12px; margin-right: 12px; }
+    .stat-value { font-size: 18px; }
+    .stat-label { font-size: 8.5px; letter-spacing: .06em; }
+    .clock { min-height: 190px; padding-inline: 0; gap: 10px; }
+    .clock-digit { font-size: clamp(30px, 9vw, 48px); }
+    .clock-card { border-radius: 18px; }
+    .screen { padding: 12px; border-radius: 23px; }
+    .screen-foot { font-size: 8px; }
+    .section { padding: 56px 0; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .feature { min-height: 0; }
+    .meta { grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
+    .meta-item:nth-child(2) { border-right: 0; margin-right: 0; }
+    .release-top { gap: 8px 16px; padding: 14px 16px; }
+    .release-source { width: 100%; margin-left: 0; }
+    .notes { padding: 18px; max-height: 430px; }
+    .footer-inner { flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    [data-reveal] { opacity: 1; transform: none; }
+  }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="ambient" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Time 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+          <rect width="256" height="256" rx="58" fill="#18191B"/>
+          <rect x="52" y="53" width="40" height="150" rx="13" fill="#F2F3F5"/>
+          <rect x="108" y="53" width="40" height="150" rx="13" fill="#F2F3F5"/>
+          <rect x="164" y="53" width="40" height="150" rx="13" fill="#FF5A36"/>
+        </svg>
+      </span>
+      <span class="wordmark">Time<span class="dot"></span></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#features">功能</a>
+      <a href="#changelog">更新日志</a>
+      <a href="#download">下载</a>
+    </nav>
+    <div class="nav-tail">
+      <a class="github-link" href="https://github.com/ZZJ-jack/Time" target="_blank" rel="noopener" aria-label="GitHub 仓库">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.18c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.23c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        <span>GitHub</span>
+        <span class="github-stars" id="nav-stars" title="GitHub Stars">—</span>
+      </a>
+      <a class="nav-download" href="#download">下载</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" id="top">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">Windows 原生全屏时钟</div>
+        <h1>把时间，<br>留在<em>屏幕</em>上。</h1>
+        <p class="hero-lead">
+          三块方形数字，一个安静的全屏时钟。<br>
+          <strong>没有浏览器，没有后台服务</strong>，只有刚刚好的时间。
+        </p>
+        <div class="hero-actions">
+          <a class="link-arrow" href="#download">
+            前往下载
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          </a>
+          <span class="hero-version"><b>v<span data-version>1.0.0</span></b> · Windows 10 / 11 · x64</span>
+        </div>
+        <div class="stats" aria-label="项目数据">
+          <div class="stat">
+            <div class="stat-value" data-downloads>—</div>
+            <div class="stat-label">Release 下载</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" data-stars>—</div>
+            <div class="stat-label">GitHub Stars</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">≈ 2 MB</div>
+            <div class="stat-label">常驻私有工作集</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="visual" aria-label="Time 时钟界面预览">
+        <div class="screen">
+          <div class="screen-head">
+            <span>Time / Fullscreen</span>
+            <span class="live">Live</span>
+          </div>
+          <div class="clock" aria-live="off">
+            <div class="clock-card"><span class="clock-digit" id="clock-hour">--</span></div>
+            <div class="clock-card"><span class="clock-digit" id="clock-minute">--</span></div>
+            <div class="clock-card"><span class="clock-digit" id="clock-second">--</span></div>
+          </div>
+          <div class="screen-foot">
+            <span>左键托盘打开 · ESC 返回</span>
+            <span>Native / 1 Hz</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="features">
+    <div class="section-head" data-reveal>
+      <div>
+        <div class="eyebrow">为什么是 Time</div>
+        <h2>轻，是一种设计。</h2>
+      </div>
+      <p>它不试图成为桌面中心。只在需要的时候出现，然后把整块屏幕交还给时间。</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature" data-reveal>
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9v6M12 9v6M16 9v6"/></svg></div>
+        <h3>三块方形数字</h3>
+        <p>时、分、秒各自成牌，比例与间距都保持克制。一眼看懂，不需要解释。</p>
+      </article>
+      <article class="feature" data-reveal>
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5M16 4v5"/></svg></div>
+        <h3>常驻托盘</h3>
+        <p>启动后安静地待在系统托盘。左键打开全屏，Esc 回到托盘；右键打开菜单。</p>
+      </article>
+      <article class="feature" data-reveal>
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3>深浅由你</h3>
+        <p>跟随系统、浅色、深色。设置中即时切换，时钟和窗口一起换上新颜色。</p>
+      </article>
+      <article class="feature" data-reveal>
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+        <h3>一键更新</h3>
+        <p>在设置里检查新版本。GitHub Release 不可达时自动切换加速线路，下载完成自动重启。</p>
+      </article>
+      <article class="feature" data-reveal>
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/></svg></div>
+        <h3>原生，所以轻</h3>
+        <p>纯 Rust + Win32 + Direct2D。没有 WebView、Electron 或后台服务，常驻私有工作集约 2 MB。</p>
+      </article>
+      <article class="feature" data-reveal>
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><path d="M4 17v-5h5"/></svg></div>
+        <h3>开机自启</h3>
+        <p>默认关闭。只在主动开启时写入当前用户启动项，不打扰、不绑定。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="download">
+    <div class="download-card" data-reveal>
+      <div class="download-copy">
+        <div class="eyebrow">Download</div>
+        <h2>下载 Time</h2>
+        <p>单文件、免安装。双击运行后驻留系统托盘，需要时再让时间铺满屏幕。</p>
+        <div class="meta" aria-label="下载信息">
+          <div class="meta-item"><div class="meta-label">当前版本</div><div class="meta-value">v<span data-version>1.0.0</span></div></div>
+          <div class="meta-item"><div class="meta-label">发布日期</div><div class="meta-value" data-release-date>—</div></div>
+          <div class="meta-item"><div class="meta-label">文件大小</div><div class="meta-value" data-file-size>—</div></div>
+          <div class="meta-item"><div class="meta-label">下载次数</div><div class="meta-value" data-downloads>—</div></div>
+        </div>
+      </div>
+      <div class="download-action">
+        <a class="download-btn" id="download-btn" href="https://gh-proxy.org/https://github.com/ZZJ-jack/Time/releases/download/v1.0.0/Time.exe" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          下载 Time.exe
+        </a>
+        <p class="download-note"><a href="https://github.com/ZZJ-jack/Time/releases/latest" target="_blank" rel="noopener">GitHub Release</a> · gh-proxy.org 加速<br>Windows 10 / 11 · x64</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="changelog">
+    <div class="section-head" data-reveal>
+      <div>
+        <div class="eyebrow">Changelog</div>
+        <h2>更新日志</h2>
+      </div>
+      <p>每次改变都保持克制。以下内容来自 GitHub Release，加载后自动同步。</p>
+    </div>
+    <div class="release-card" data-reveal>
+      <div class="release-top">
+        <span class="release-tag">最新版本 <span data-version>1.0.0</span></span>
+        <span>发布于 <span data-release-date>—</span></span>
+        <span class="release-source"><a href="https://github.com/ZZJ-jack/Time/releases/latest" target="_blank" rel="noopener">GitHub Release ↗</a></span>
+      </div>
+      <div class="notes" id="release-notes">
+        <p class="fallback">正在读取更新日志…</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+          <rect width="256" height="256" rx="58" fill="#18191B"/>
+          <rect x="52" y="53" width="40" height="150" rx="13" fill="#F2F3F5"/>
+          <rect x="108" y="53" width="40" height="150" rx="13" fill="#F2F3F5"/>
+          <rect x="164" y="53" width="40" height="150" rx="13" fill="#FF5A36"/>
+        </svg>
+      </span>
+      <span>Time · 把时间，留在屏幕上。</span>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/ZZJ-jack/Time" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/ZZJ-jack/Time/releases/latest" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/ZZJ-jack/Time#readme" target="_blank" rel="noopener">README</a>
+      <a href="https://github.com/ZZJ-jack/Time/issues" target="_blank" rel="noopener">反馈</a>
+    </div>
+    <div class="footer-note">MIT · © 2026 ZZJ-JACK · 数据来自 GitHub API</div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  "use strict";
+
+  const REPO = "ZZJ-jack/Time";
+  const RELEASE_FALLBACK = "https://github.com/ZZJ-jack/Time/releases/download/v1.0.0/Time.exe";
+  const PROXY = "https://gh-proxy.org/";
+  const NUMBER = new Intl.NumberFormat("zh-CN");
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+  const downloadButton = $("#download-btn");
+  const notes = $("#release-notes");
+
+  function formatNumber(value) {
+    return typeof value === "number" && Number.isFinite(value) ? NUMBER.format(value) : "—";
+  }
+
+  function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    return new Intl.DateTimeFormat("zh-CN", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }).format(date);
+  }
+
+  function formatSize(bytes) {
+    if (!bytes || !Number.isFinite(bytes)) return "—";
+    if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + " MB";
+    return Math.round(bytes / 1024) + " KB";
+  }
+
+  function setAll(name, value) {
+    $$(`[data-${name}]`).forEach((node) => { node.textContent = value; });
+  }
+
+  // Cache API responses briefly so refreshes don't burn the anonymous rate limit.
+  async function getJSON(url, cacheKey) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+      if (cached && Date.now() - cached.at < 5 * 60 * 1000) return cached.value;
+    } catch (_) {}
+    const response = await fetch(url, {
+      headers: { Accept: "application/vnd.github+json" },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("GitHub API " + response.status);
+    const value = await response.json();
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), value }));
+    } catch (_) {}
+    return value;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const parts = [
+      String(now.getHours()).padStart(2, "0"),
+      String(now.getMinutes()).padStart(2, "0"),
+      String(now.getSeconds()).padStart(2, "0")
+    ];
+    ["hour", "minute", "second"].forEach((name, index) => {
+      const node = document.getElementById(`clock-${name}`);
+      if (node) node.textContent = parts[index];
+    });
+  }
+
+  function renderReleaseNotes(markdown) {
+    if (!markdown) return;
+    if (!window.marked || typeof window.marked.parse !== "function") return;
+    notes.innerHTML = window.marked.parse(markdown);
+    notes.querySelectorAll("img, div[align=\"center\"]").forEach((node) => node.remove());
+    // Keep exactly one download button on the page.
+    notes.querySelectorAll('a[href*="/releases/download/"]').forEach((link) => {
+      link.replaceWith(document.createTextNode(link.textContent || ""));
+    });
+    notes.querySelectorAll('a[href]').forEach((link) => {
+      link.target = "_blank";
+      link.rel = "noopener";
+    });
+  }
+
+  async function loadData() {
+    const [releaseResult, repoResult] = await Promise.allSettled([
+      getJSON(`https://api.github.com/repos/${REPO}/releases/latest`, "time.release.v1"),
+      getJSON(`https://api.github.com/repos/${REPO}`, "time.repo.v1")
+    ]);
+
+    if (releaseResult.status === "fulfilled") {
+      const release = releaseResult.value;
+      const assets = Array.isArray(release.assets) ? release.assets : [];
+      const asset = assets.find((item) => /^Time\.exe$/i.test(item.name || "")) || assets.find((item) => /\.exe$/i.test(item.name || ""));
+      const version = String(release.tag_name || "1.0.0").replace(/^v/i, "");
+      const downloads = assets.reduce((total, item) => total + (Number(item.download_count) || 0), 0);
+
+      setAll("version", version);
+      setAll("release-date", formatDate(release.published_at));
+      setAll("downloads", formatNumber(downloads));
+      setAll("file-size", formatSize(asset && asset.size));
+
+      if (asset && asset.browser_download_url) {
+        downloadButton.href = PROXY + asset.browser_download_url;
+      } else {
+        downloadButton.href = PROXY + RELEASE_FALLBACK;
+      }
+
+      renderReleaseNotes(release.body || "");
+    } else {
+      downloadButton.href = PROXY + RELEASE_FALLBACK;
+      notes.innerHTML = '<p class="fallback">暂时无法获取更新日志。请前往 <a href="https://github.com/ZZJ-jack/Time/releases/latest" target="_blank" rel="noopener">GitHub Release</a> 查看。</p>';
+    }
+
+    if (repoResult.status === "fulfilled") {
+      const stars = Number(repoResult.value.stargazers_count);
+      setAll("stars", formatNumber(stars));
+      const navStars = document.getElementById("nav-stars");
+      if (navStars) navStars.textContent = formatNumber(stars);
+    } else {
+      setAll("stars", "—");
+    }
+  }
+
+  const revealItems = $$("[data-reveal]");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealItems.forEach((item) => observer.observe(item));
+  } else {
+    revealItems.forEach((item) => item.classList.add("visible"));
+  }
+
+  updateClock();
+  window.setInterval(updateClock, 1000);
+  loadData().catch(() => {
+    downloadButton.href = PROXY + RELEASE_FALLBACK;
+    notes.innerHTML = '<p class="fallback">暂时无法获取更新日志。请前往 <a href="https://github.com/ZZJ-jack/Time/releases/latest" target="_blank" rel="noopener">GitHub Release</a> 查看。</p>';
+  });
+});
+</script>
+</body>
+</html>
